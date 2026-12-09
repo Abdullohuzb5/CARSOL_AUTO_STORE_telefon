@@ -168,6 +168,23 @@ function loadInitialState() {
       role: user.role === "admin" ? "admin" : "user",
     });
   });
+  const ownerExists = normalizedUsers.some(
+    (user) =>
+      String(user.name || "").trim().toLowerCase() === "abdulloh" &&
+      String(user.phone || "").replace(/\D/g, "") === "903277150"
+  );
+  if (!ownerExists) {
+    normalizedUsers.unshift({
+      id: "carsol-owner-abdulloh",
+      name: "Abdulloh",
+      email: "",
+      phone: "903277150",
+      address: "",
+      password: "abdulloh200111",
+      role: "admin",
+      is_primary: true,
+    });
+  }
   return {
     products: normalizeProducts(productValue),
     seedProducts:
@@ -1163,6 +1180,40 @@ export default function App() {
   }
 
   async function login(form) {
+    if (!isSupabaseConfigured) {
+      const name = String(form.name || "").trim().toLowerCase();
+      const phone = String(form.phone || "").replace(/\D/g, "");
+      if (
+        name === "abdulloh" &&
+        phone === "903277150" &&
+        form.password === "abdulloh200111"
+      ) {
+        const owner = users.find(
+          (user) =>
+            String(user.name || "").trim().toLowerCase() === "abdulloh" &&
+            String(user.phone || "").replace(/\D/g, "") === "903277150"
+        ) || {
+          id: "carsol-owner-abdulloh",
+          name: "Abdulloh",
+          phone: "903277150",
+          role: "admin",
+          is_primary: true,
+        };
+        const session = {
+          id: owner.id,
+          name: owner.name,
+          email: owner.email || "",
+          phone: owner.phone,
+          address: owner.address || "",
+          role: "admin",
+        };
+        if (!persist(STORAGE_KEYS.currentUser, session, "Seans saqlanmadi")) return;
+        setCurrentUser(session);
+        setAccountOpen(false);
+        setNotice("Admin panelga muvaffaqiyatli kirdingiz ✓");
+        return;
+      }
+    }
     if (isSupabaseConfigured) {
       const email = String(form.email || "").trim().toLowerCase();
       if (!email || !form.password) {
