@@ -1541,6 +1541,46 @@ export default function App() {
             <a href="#contact" onClick={() => setMobileMenuOpen(false)}>
               {t("contact")}
             </a>
+            <div className="mobile-preferences" aria-label="Sayt sozlamalari">
+              <span>{language === "en" ? "Text size" : language === "ru" ? "Размер текста" : "Yozuv o‘lchami"}</span>
+              <div className="text-size-controls">
+                <button
+                  className="ib text-size-button"
+                  type="button"
+                  disabled={textScale === 1}
+                  aria-label={
+                    language === "en"
+                      ? "Decrease text size"
+                      : language === "ru"
+                        ? "Уменьшить текст"
+                        : "Yozuvni kichraytirish"
+                  }
+                  onClick={() =>
+                    setTextScale((value) => (value === 1.3 ? 1.15 : 1))
+                  }
+                >
+                  −
+                </button>
+                <span className="text-size-label" aria-hidden="true">A</span>
+                <button
+                  className="ib text-size-button"
+                  type="button"
+                  disabled={textScale === 1.3}
+                  aria-label={
+                    language === "en"
+                      ? "Increase text size"
+                      : language === "ru"
+                        ? "Увеличить текст"
+                        : "Yozuvni kattalashtirish"
+                  }
+                  onClick={() =>
+                    setTextScale((value) => (value === 1 ? 1.15 : 1.3))
+                  }
+                >
+                  +
+                </button>
+              </div>
+            </div>
           </nav>
           <button
             className="mobile-menu"
