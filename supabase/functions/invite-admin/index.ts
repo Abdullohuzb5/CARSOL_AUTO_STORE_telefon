@@ -1,4 +1,11 @@
+// Supabase Edge Functions run in Deno, which natively supports npm: specifiers.
+// @ts-ignore -- Local TypeScript tooling may not load Deno/npm module declarations.
 import { createClient } from "npm:@supabase/supabase-js@2";
+
+declare const Deno: {
+  serve: (handler: (request: Request) => Response | Promise<Response>) => void;
+  env: { get: (name: string) => string | undefined };
+};
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
