@@ -30,7 +30,7 @@ SUPABASE EDGE FUNCTION:
 SUPABASE MA’LUMOTLAR BAZASINI SOZLASH:
 1. Supabase loyihasida `supabase/migrations` migratsiyasini qo‘llang:
    `npx supabase login`
-   `npx supabase link --project-ref hmxpqrfrxyystxgrutoy`
+   `npx supabase link --project-ref rslnxpjoahnpfqnduwup`
    `npx supabase db push --remote`
 2. `.env.example` faylidan `.env.local` nusxa yarating. Supabase Dashboard >
    Project Settings > API’dan Project URL va publishable/anon keyni kiriting.
@@ -54,7 +54,7 @@ SUPABASE MA’LUMOTLAR BAZASINI SOZLASH:
 
 SUPABASE MCP (IXTIYORIY):
 - Copilot CLI o‘rnatilgach, Supabase MCP serverini read-only rejimda qo‘shish:
-  `copilot mcp add --transport http supabase "https://mcp.supabase.com/mcp?project_ref=hmxpqrfrxyystxgrutoy&read_only=true&features=docs%2Caccount%2Cdatabase%2Cdebugging%2Cdevelopment%2Cfunctions%2Cbranching%2Cfeedback%2Cnotebooks"`
+  `copilot mcp add --transport http supabase "https://mcp.supabase.com/mcp?project_ref=rslnxpjoahnpfqnduwup&read_only=true&features=docs%2Caccount%2Cdatabase%2Cdebugging%2Cdevelopment%2Cfunctions%2Cbranching%2Cfeedback%2Cnotebooks"`
 - Keyin `copilot -i /mcp` buyrug‘ini bajarib, ko‘rsatilgan autentifikatsiya
   jarayonini yakunlang. Server sozlamalari shaxsiy Copilot konfiguratsiyasida
   saqlanadi; MCP’dan foydalanish uchun Supabase hisobiga ruxsat kerak.
