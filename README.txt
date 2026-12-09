@@ -18,8 +18,7 @@ ISHGA TUSHIRISH:
 SUPABASE EDGE FUNCTION:
 - `whoami` funksiyasi Supabase JWT bilan autentifikatsiya qilingan foydalanuvchini
   aniqlaydi va uning ID hamda emailini qaytaradi.
-- Edge Function uchun `@supabase/server` npm orqali o‘rnatilmaydi; funksiya
-  `npm:@supabase/server@1` modulini bevosita import qiladi.
+- Edge Functions `npm:@supabase/supabase-js@2` modulini Deno orqali bevosita import qiladi.
 - Supabase Edge Functions uchun SDK’ni `npm install` qilish shart emas; `npm:`
   import ishlatiladi. Edge Function backend secretlarini o‘qiydi; maxfiy kalitni
   frontend kodiga, `.env.local` fayliga yoki repoga qo‘shmang.
