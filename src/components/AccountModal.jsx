@@ -27,6 +27,7 @@ export default function AccountModal({
   const [confirmPassword, setConfirmPassword] = useState("");
   const [passwordError, setPasswordError] = useState("");
   const [passwordSaving, setPasswordSaving] = useState(false);
+  const [authSubmitting, setAuthSubmitting] = useState(false);
 
   useEffect(() => {
     if (!open) return;
@@ -50,10 +51,16 @@ export default function AccountModal({
 
   const update = (key) => (event) =>
     setForm((previous) => ({ ...previous, [key]: event.target.value }));
-  const submit = (event) => {
+  const submit = async (event) => {
     event.preventDefault();
-    if (mode === "register") onRegister(form);
-    else onLogin(form);
+    if (authSubmitting) return;
+    setAuthSubmitting(true);
+    try {
+      if (mode === "register") await onRegister(form);
+      else await onLogin(form);
+    } finally {
+      setAuthSubmitting(false);
+    }
   };
   const submitPassword = async (event) => {
     event.preventDefault();
@@ -212,8 +219,12 @@ export default function AccountModal({
             value={form.password}
             onChange={update("password")}
           />
-          <button id="aSave" className="btn" type="submit">
-            {mode === "login" ? "Kirish" : "Ro‘yxatdan o‘tish"}
+          <button id="aSave" className="btn" type="submit" disabled={authSubmitting}>
+            {authSubmitting
+              ? "Iltimos kuting..."
+              : mode === "login"
+                ? "Kirish"
+                : "Ro‘yxatdan o‘tish"}
           </button>
           <button
             id="aMode"

@@ -1122,23 +1122,36 @@ export default function App() {
       return;
     }
     if (isSupabaseConfigured) {
-      const { data, error } = await supabase.auth.signUp({
-        email,
-        password: form.password,
-        options: { data: { name, phone } },
-      });
-      if (error) {
-        setNotice(`Hisob yaratilmadi: ${error.message}`);
+      try {
+        const { data, error } = await supabase.auth.signUp({
+          email,
+          password: form.password,
+          options: { data: { name, phone } },
+        });
+        if (error) {
+          if (error.status === 429 || /rate limit|too many/i.test(error.message)) {
+            setNotice("Juda ko‘p email yuborildi. Bir necha daqiqadan keyin urinib ko‘ring.");
+          } else {
+            setNotice(`Hisob yaratilmadi: ${error.message}`);
+          }
+          return;
+        }
+        if (data.session?.user) setAuthUser(data.session.user);
+        setAccountOpen(false);
+        setNotice(
+          data.session
+            ? "Hisob yaratildi ✓"
+            : "Email manzilingizga tasdiqlash havolasi yuborildi."
+        );
+        return;
+      } catch (error) {
+        setNotice(
+          `Hisob yaratilmadi: ${
+            error instanceof Error ? error.message : "Supabase bilan bog‘lanib bo‘lmadi."
+          }`
+        );
         return;
       }
-      if (data.session?.user) setAuthUser(data.session.user);
-      setAccountOpen(false);
-      setNotice(
-        data.session
-          ? "Hisob yaratildi ✓"
-          : "Email manzilingizga tasdiqlash havolasi yuborildi."
-      );
-      return;
     }
     const phoneDigits = phone.replace(/\D/g, "");
     if (
