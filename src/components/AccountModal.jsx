@@ -193,7 +193,7 @@ export default function AccountModal({
               />
             </>
           )}
-          {supabaseEnabled && (
+          {(supabaseEnabled || mode === "register" || mode === "login") && (
             <input
               autoComplete="email"
               type="email"
@@ -202,26 +202,6 @@ export default function AccountModal({
               value={form.email}
               onChange={update("email")}
             />
-          )}
-          {!supabaseEnabled && mode === "login" && (
-            <>
-              <input
-                autoComplete="username"
-                type="text"
-                placeholder="Ism"
-                required
-                value={form.name}
-                onChange={update("name")}
-              />
-              <input
-                autoComplete="tel"
-                type="tel"
-                placeholder="Telefon raqami"
-                required
-                value={form.phone}
-                onChange={update("phone")}
-              />
-            </>
           )}
           <input
             autoComplete={mode === "login" ? "current-password" : "new-password"}

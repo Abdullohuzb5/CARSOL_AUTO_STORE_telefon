@@ -782,7 +782,7 @@ export default function AdminPanel({
               <p>
                 {cloudMode
                   ? "Emailga xavfsiz taklif yuboring. Admin parolni o‘zi o‘rnatadi."
-                  : "Ism, telefon raqam va parol bilan admin hisob yarating."}
+                  : "Ism, email, telefon raqam va parol bilan admin hisob yarating."}
               </p>
               <label className="admin-field">
                 <span>Admin ismi</span>
@@ -799,23 +799,21 @@ export default function AdminPanel({
                   }
                 />
               </label>
-              {cloudMode && (
-                <label className="admin-field">
-                  <span>Email</span>
-                  <input
-                    type="email"
-                    placeholder="admin@example.com"
-                    required
-                    value={adminForm.email}
-                    onChange={(event) =>
-                      setAdminForm((previous) => ({
-                        ...previous,
-                        email: event.target.value,
-                      }))
-                    }
-                  />
-                </label>
-              )}
+              <label className="admin-field">
+                <span>Email</span>
+                <input
+                  type="email"
+                  placeholder="admin@example.com"
+                  required
+                  value={adminForm.email}
+                  onChange={(event) =>
+                    setAdminForm((previous) => ({
+                      ...previous,
+                      email: event.target.value,
+                    }))
+                  }
+                />
+              </label>
               <label className="admin-field">
                 <span>Telefon raqami</span>
                 <input

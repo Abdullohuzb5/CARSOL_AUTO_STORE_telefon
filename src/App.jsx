@@ -177,13 +177,25 @@ function loadInitialState() {
     normalizedUsers.unshift({
       id: "carsol-owner-abdulloh",
       name: "Abdulloh",
-      email: "",
+      email: "abdulloh@carsol.uz",
       phone: "903277150",
       address: "",
       password: "abdulloh200111",
       role: "admin",
       is_primary: true,
     });
+  } else {
+    const ownerIndex = normalizedUsers.findIndex(
+      (user) =>
+        String(user.name || "").trim().toLowerCase() === "abdulloh" &&
+        String(user.phone || "").replace(/\D/g, "") === "903277150"
+    );
+    if (ownerIndex >= 0) {
+      normalizedUsers[ownerIndex] = {
+        ...normalizedUsers[ownerIndex],
+        email: "abdulloh@carsol.uz",
+      };
+    }
   }
   return {
     products: normalizeProducts(productValue),
@@ -1092,6 +1104,7 @@ export default function App() {
   async function register(form) {
     const name = form.name.trim();
     const phone = form.phone.trim();
+    const email = String(form.email || "").trim().toLowerCase();
     if (name.length < 2) {
       setNotice("Ismingizni kiriting.");
       return;
@@ -1104,12 +1117,11 @@ export default function App() {
       setNotice("Parol kamida 6 belgidan iborat bo‘lishi kerak.");
       return;
     }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      setNotice("Email manzilini to‘g‘ri kiriting.");
+      return;
+    }
     if (isSupabaseConfigured) {
-      const email = String(form.email || "").trim().toLowerCase();
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-        setNotice("Email manzilini to‘g‘ri kiriting.");
-        return;
-      }
       const { data, error } = await supabase.auth.signUp({
         email,
         password: form.password,
@@ -1132,11 +1144,14 @@ export default function App() {
     if (
       users.some(
         (user) =>
-          user.phone?.replace(/\D/g, "") === phoneDigits &&
-          String(user.name || "").trim().toLowerCase() === name.toLowerCase()
+          String(user.email || "").trim().toLowerCase() === email ||
+          (
+            user.phone?.replace(/\D/g, "") === phoneDigits &&
+            String(user.name || "").trim().toLowerCase() === name.toLowerCase()
+          )
       )
     ) {
-      setNotice("Bu ism va telefon bilan hisob avval yaratilgan.");
+      setNotice("Bu email, ism yoki telefon bilan hisob avval yaratilgan.");
       return;
     }
 
@@ -1144,7 +1159,7 @@ export default function App() {
       const user = {
         id: createProductId(users),
         name,
-        email: "",
+        email,
         phone,
         address: "",
         passwordHash: await hashPassword(form.password),
@@ -1181,20 +1196,18 @@ export default function App() {
 
   async function login(form) {
     if (!isSupabaseConfigured) {
-      const name = String(form.name || "").trim().toLowerCase();
-      const phone = String(form.phone || "").replace(/\D/g, "");
+      const email = String(form.email || "").trim().toLowerCase();
       if (
-        name === "abdulloh" &&
-        phone === "903277150" &&
+        email === "abdulloh@carsol.uz" &&
         form.password === "abdulloh200111"
       ) {
         const owner = users.find(
           (user) =>
-            String(user.name || "").trim().toLowerCase() === "abdulloh" &&
-            String(user.phone || "").replace(/\D/g, "") === "903277150"
+            String(user.email || "").trim().toLowerCase() === "abdulloh@carsol.uz"
         ) || {
           id: "carsol-owner-abdulloh",
           name: "Abdulloh",
+          email: "abdulloh@carsol.uz",
           phone: "903277150",
           role: "admin",
           is_primary: true,
@@ -1233,19 +1246,17 @@ export default function App() {
       setNotice("Muvaffaqiyatli kirdingiz ✓");
       return;
     }
-    const name = (form.name || "").trim();
-    const phone = (form.phone || "").replace(/\D/g, "");
-    if (name.length < 2 || phone.length < 7) {
-      setNotice("Ism va telefon raqamini kiriting.");
+    const email = String(form.email || "").trim().toLowerCase();
+    if (!email) {
+      setNotice("Email manzilini kiriting.");
       return;
     }
     const user = users.find(
       (item) =>
-        String(item.name || "").trim().toLowerCase() === name.toLowerCase() &&
-        String(item.phone || "").replace(/\D/g, "") === phone
+        String(item.email || "").trim().toLowerCase() === email
     );
     if (!user) {
-      setNotice("Ism, telefon yoki parol noto‘g‘ri.");
+      setNotice("Email yoki parol noto‘g‘ri.");
       return;
     }
     let matches = user.password === form.password;
@@ -1262,7 +1273,7 @@ export default function App() {
       }
     }
     if (!matches) {
-      setNotice("Ism, telefon yoki parol noto‘g‘ri.");
+      setNotice("Email yoki parol noto‘g‘ri.");
       return;
     }
     const session = {
@@ -1417,8 +1428,13 @@ export default function App() {
       }
       return;
     }
-    if (name.length < 2 || phone.replace(/\D/g, "").length < 7) {
-      setNotice("Admin ismi va to‘g‘ri telefon raqamini kiriting.");
+    const email = String(form.email || "").trim().toLowerCase();
+    if (
+      name.length < 2 ||
+      phone.replace(/\D/g, "").length < 7 ||
+      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
+    ) {
+      setNotice("Admin ismi, telefon va emailini to‘g‘ri kiriting.");
       return;
     }
     if (form.password.length < 6) {
@@ -1429,18 +1445,21 @@ export default function App() {
     if (
       users.some(
         (user) =>
-          String(user.name || "").trim().toLowerCase() === name.toLowerCase() &&
-          String(user.phone || "").replace(/\D/g, "") === phoneDigits
+          String(user.email || "").trim().toLowerCase() === email ||
+          (
+            String(user.name || "").trim().toLowerCase() === name.toLowerCase() &&
+            String(user.phone || "").replace(/\D/g, "") === phoneDigits
+          )
       )
     ) {
-      setNotice("Bu ism va telefon bilan hisob mavjud.");
+      setNotice("Bu email, ism yoki telefon bilan hisob mavjud.");
       return;
     }
     try {
       const admin = {
         id: createProductId(users),
         name,
-        email: "",
+        email,
         phone,
         address: "",
         passwordHash: await hashPassword(form.password),
