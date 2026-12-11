@@ -129,6 +129,12 @@ create policy "Admins can update profiles"
   using ((select public.is_store_admin()) and not is_primary)
   with check ((select public.is_store_admin()));
 
+drop policy if exists "Users can update their profile" on public.profiles;
+create policy "Users can update their profile"
+  on public.profiles for update to authenticated
+  using (id = (select auth.uid()))
+  with check (id = (select auth.uid()));
+
 drop policy if exists "Products are public to read" on public.products;
 create policy "Products are public to read"
   on public.products for select to anon, authenticated using (true);

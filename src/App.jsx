@@ -15,6 +15,7 @@ import {
   removeProduct,
   saveProducts as saveCloudProducts,
   saveSettings as saveCloudSettings,
+  updateProfile,
   updateOrder,
   updateProfileRole,
 } from "./cloudStore.js";
@@ -1136,13 +1137,24 @@ export default function App() {
           }
           return;
         }
-        if (data.session?.user) setAuthUser(data.session.user);
+        if (data.session?.user) {
+          setAuthUser(data.session.user);
+        } else {
+          const { data: loginData, error: loginError } =
+            await supabase.auth.signInWithPassword({
+              email,
+              password: form.password,
+            });
+          if (loginError) {
+            setNotice(
+              `Hisob yaratildi, lekin kirish bajarilmadi: ${loginError.message}`
+            );
+            return;
+          }
+          if (loginData.user) setAuthUser(loginData.user);
+        }
         setAccountOpen(false);
-        setNotice(
-          data.session
-            ? "Hisob yaratildi ✓"
-            : "Email manzilingizga tasdiqlash havolasi yuborildi."
-        );
+        setNotice("Hisob yaratildi va tizimga kirdingiz ✓");
         return;
       } catch (error) {
         setNotice(
@@ -1301,6 +1313,44 @@ export default function App() {
     setCurrentUser(session);
     setAccountOpen(false);
     setNotice("Muvaffaqiyatli kirdingiz ✓");
+  }
+
+  async function saveProfile(changes) {
+    if (!currentUser) return;
+    if (!changes.name || changes.name.length < 2) {
+      setNotice("Ism familiya kamida 2 belgidan iborat bo‘lsin.");
+      return;
+    }
+    if (!changes.phone || changes.phone.replace(/\D/g, "").length < 7) {
+      setNotice("To‘g‘ri telefon raqamini kiriting.");
+      return;
+    }
+
+    if (isSupabaseConfigured) {
+      try {
+        await updateProfile(currentUser.id, changes);
+        const refreshed = await fetchProfile(currentUser.id);
+        setCurrentUser(refreshed);
+        setNotice("Profil sozlamalari saqlandi ✓");
+      } catch (error) {
+        setNotice(
+          `Profil saqlanmadi: ${
+            error instanceof Error ? error.message : String(error)
+          }`
+        );
+      }
+      return;
+    }
+
+    const nextUser = { ...currentUser, ...changes };
+    const nextUsers = users.map((user) =>
+      user.id === nextUser.id ? { ...user, ...changes } : user
+    );
+    if (!persist(STORAGE_KEYS.users, nextUsers, "Profil saqlanmadi")) return;
+    if (!persist(STORAGE_KEYS.currentUser, nextUser, "Profil saqlanmadi")) return;
+    setUsers(nextUsers);
+    setCurrentUser(nextUser);
+    setNotice("Profil sozlamalari saqlandi ✓");
   }
 
   async function signOut() {
@@ -2072,7 +2122,9 @@ export default function App() {
         onRegister={register}
         onSignOut={signOut}
         onChangePassword={changePassword}
+        onSaveProfile={saveProfile}
         onPromote={promoteUser}
+        orders={orders}
       />
       <Modal
         id="productDetailM"

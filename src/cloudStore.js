@@ -155,3 +155,15 @@ export async function updateProfileRole(id, role) {
     .eq("id", id);
   throwOnError(error);
 }
+
+export async function updateProfile(id, changes) {
+  const { error } = await requireSupabase()
+    .from("profiles")
+    .update({
+      name: changes.name,
+      phone: changes.phone,
+      address: changes.address,
+    })
+    .eq("id", id);
+  throwOnError(error);
+}

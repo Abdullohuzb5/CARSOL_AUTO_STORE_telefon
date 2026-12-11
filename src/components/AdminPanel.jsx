@@ -382,6 +382,25 @@ export default function AdminPanel({
                 .join(", ")}
             </div>
           )}
+          {orders.filter((order) => (order.status || "Yangi") === "Yangi").length > 0 && (
+            <div className="admin-notification">
+              <span className="admin-notification-icon">🔔</span>
+              <div>
+                <b>Yangi buyurtmalar mavjud</b>
+                <small>
+                  {orders.filter((order) => (order.status || "Yangi") === "Yangi").length} ta
+                  mijoz savdosi navbatda
+                </small>
+              </div>
+              <button
+                className="btn ghost sm"
+                type="button"
+                onClick={() => onTabChange("ords")}
+              >
+                Ko‘rish
+              </button>
+            </div>
+          )}
           <h3 style={{ margin: "16px 0 8px" }}>Oxirgi 7 kun savdosi</h3>
           <div className="bars">
             {weeklySales.map((day) => (
