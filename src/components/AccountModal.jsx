@@ -100,7 +100,7 @@ export default function AccountModal({
   };
 
   return (
-    <Modal id="accM" open={open} title="👤 Shaxsiy kabinet" onClose={onClose}>
+    <Modal id="accM" open={open} title="👤 Shaxsiy kabinet" wide onClose={onClose}>
       <p id="accHi" style={{ color: "var(--muted)", fontSize: 13 }}>
         {currentUser
           ? `Xush kelibsiz, ${currentUser.name}!${
@@ -119,70 +119,70 @@ export default function AccountModal({
               <small>{currentUser.phone}</small>
               {currentUser.address && <small>{currentUser.address}</small>}
             </div>
-            <form className="f account-profile-form" onSubmit={submitProfile}>
-              <h3>Profil sozlamalari</h3>
-              <label htmlFor="profile-name">Ism familiya</label>
-              <input
-                id="profile-name"
-                autoComplete="name"
-                required
-                value={form.name}
-                onChange={update("name")}
-              />
-              <div className="row2">
-                <div>
-                  <label htmlFor="profile-phone">Telefon raqami</label>
-                  <input
-                    id="profile-phone"
-                    autoComplete="tel"
-                    type="tel"
-                    required
-                    value={form.phone}
-                    onChange={update("phone")}
-                  />
-                </div>
-                <div>
-                  <label htmlFor="profile-address">Yetkazish manzili</label>
-                  <input
-                    id="profile-address"
-                    autoComplete="street-address"
-                    value={form.identity}
-                    onChange={update("identity")}
-                    placeholder="Shahar, ko‘cha, uy"
-                  />
-                </div>
+          </div>
+          <form className="f account-profile-form" onSubmit={submitProfile}>
+            <h3>Profil sozlamalari</h3>
+            <label htmlFor="profile-name">Ism familiya</label>
+            <input
+              id="profile-name"
+              autoComplete="name"
+              required
+              value={form.name}
+              onChange={update("name")}
+            />
+            <div className="row2">
+              <div>
+                <label htmlFor="profile-phone">Telefon raqami</label>
+                <input
+                  id="profile-phone"
+                  autoComplete="tel"
+                  type="tel"
+                  required
+                  value={form.phone}
+                  onChange={update("phone")}
+                />
               </div>
-              <button className="btn" type="submit" disabled={profileSaving}>
-                {profileSaving ? "Saqlanmoqda..." : "Profilni saqlash"}
-              </button>
-            </form>
-            <div className="account-notifications">
-              <h3>Bildirishnomalar</h3>
-              {orders
-                .filter((order) =>
-                  String(order.phone || "").replace(/\D/g, "") ===
-                  String(currentUser.phone || "").replace(/\D/g, "")
-                )
-                .slice(0, 4)
-                .map((order) => (
-                  <div className="account-notification" key={order.id}>
-                    <span>🔔</span>
-                    <div>
-                      <b>{order.no || `Buyurtma ${order.id}`}</b>
-                      <small>{order.status}</small>
-                    </div>
-                  </div>
-                ))}
-              {!orders.some(
-                (order) =>
-                  String(order.phone || "").replace(/\D/g, "") ===
-                  String(currentUser.phone || "").replace(/\D/g, "")
-              ) && (
-                <p style={{ color: "var(--muted)", fontSize: 12 }}>
-                  Yangi bildirishnoma yo‘q.
-                </p>
-              )}
+              <div>
+                <label htmlFor="profile-address">Yetkazish manzili</label>
+                <input
+                  id="profile-address"
+                  autoComplete="street-address"
+                  value={form.identity}
+                  onChange={update("identity")}
+                  placeholder="Shahar, ko‘cha, uy"
+                />
+              </div>
             </div>
+            <button className="btn" type="submit" disabled={profileSaving}>
+              {profileSaving ? "Saqlanmoqda..." : "Profilni saqlash"}
+            </button>
+          </form>
+          <div className="account-notifications">
+            <h3>Bildirishnomalar</h3>
+            {orders
+              .filter((order) =>
+                String(order.phone || "").replace(/\D/g, "") ===
+                String(currentUser.phone || "").replace(/\D/g, "")
+              )
+              .slice(0, 4)
+              .map((order) => (
+                <div className="account-notification" key={order.id}>
+                  <span>🔔</span>
+                  <div>
+                    <b>{order.no || `Buyurtma ${order.id}`}</b>
+                    <small>{order.status}</small>
+                  </div>
+                </div>
+              ))}
+            {!orders.some(
+              (order) =>
+                String(order.phone || "").replace(/\D/g, "") ===
+                String(currentUser.phone || "").replace(/\D/g, "")
+            ) && (
+              <p style={{ color: "var(--muted)", fontSize: 12 }}>
+                Yangi bildirishnoma yo‘q.
+              </p>
+            )}
           </div>
           {currentUser.role === "admin" && (
             <div id="adminTools">
